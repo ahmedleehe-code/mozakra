@@ -1,3 +1,4 @@
-# الموقع لسه مش منشور للفهرسة. التشغيل بتغيير seoLive في library/meta.json.
 User-agent: *
-Disallow: /
+Allow: /
+
+Sitemap: https://ahmedleehe-code.github.io/mozakra/sitemap.xml
