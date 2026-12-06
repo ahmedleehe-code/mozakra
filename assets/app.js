@@ -142,20 +142,55 @@
     if (location.hash === '#qs') show('qs');
   }
 
-// ================= LAZY PDF =================
-  $$('[data-pdf]').forEach(btn => btn.addEventListener('click', () => {
+// ================= LAZY PDF (pdf.js) =================
+  const loadPdfJs = () => new Promise((res, rej) => {
+    if (window.pdfjsLib) return res(window.pdfjsLib);
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; res(window.pdfjsLib); };
+    s.onerror = rej;
+    document.head.appendChild(s);
+  });
+
+  $$('[data-pdf]').forEach(btn => btn.addEventListener('click', async () => {
     const card = btn.closest('.pdfcard');
     const box = card && card.querySelector('[data-pdfbox]');
     if (!box || box.dataset.loaded) return;
     box.dataset.loaded = '1';
-    const f = document.createElement('iframe');
-    f.src = btn.dataset.pdf + '#view=FitH';
-    f.title = 'كتاب الوزارة PDF';
-    f.loading = 'lazy';
-    f.className = 'pdfframe';
-    box.appendChild(f);
-    btn.disabled = true;
-    btn.textContent = 'الكتاب مفتوح تحت';
+    box.innerHTML = '<div class="pdfmsg">بنجهّز الكتاب…</div>';
+    try {
+      const lib = await loadPdfJs();
+      const doc = await lib.getDocument(btn.dataset.pdf).promise;
+      let n = 1;
+      const cv = document.createElement('canvas');
+      const nav = document.createElement('div');
+      nav.className = 'pdfnav';
+      nav.innerHTML = '<button type="button" class="btn s" data-pg="-1">السابق</button><span class="pdfcount"></span><button type="button" class="btn s" data-pg="1">التالي</button>';
+      box.innerHTML = '';
+      box.appendChild(cv);
+      box.appendChild(nav);
+      const draw = async () => {
+        const page = await doc.getPage(n);
+        const w = Math.min(box.clientWidth || 360, 900);
+        const vp = page.getViewport({ scale: 1 });
+        const scale = w / vp.width;
+        const v = page.getViewport({ scale });
+        cv.width = Math.floor(v.width); cv.height = Math.floor(v.height);
+        await page.render({ canvasContext: cv.getContext('2d'), viewport: v }).promise;
+        box.querySelector('.pdfcount').textContent = 'صفحة ' + n + ' من ' + doc.numPages;
+      };
+      nav.addEventListener('click', e => {
+        const b = e.target.closest('[data-pg]');
+        if (!b) return;
+        n = Math.min(doc.numPages, Math.max(1, n + Number(b.dataset.pg)));
+        draw();
+      });
+      await draw();
+      btn.disabled = true;
+      btn.textContent = 'الكتاب مفتوح تحت';
+    } catch (err) {
+      box.innerHTML = '<div class="pdfmsg">مش قادر أعرض الكتاب هنا. استخدم زرار «نزّل الـPDF» تحت.</div>';
+    }
   }));
 
   // ================= READER =================
