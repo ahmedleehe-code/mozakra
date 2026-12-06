@@ -666,4 +666,4 @@ html[data-theme="night"] .verse::before{background:radial-gradient(ellipse at 50
 .gqwhy{margin:10px 16px 16px;padding:10px 12px;background:var(--acc2);border-radius:12px;font-size:13.5px;line-height:1.8;color:var(--acc)}
 
 /* account sheet when it stands in for the reading */
-.sheet.forced .sheet-x{display:none}
+.sheet-wrap.forced .sheet-x{display:none}
