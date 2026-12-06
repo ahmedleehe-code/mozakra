@@ -152,7 +152,16 @@
     document.head.appendChild(s);
   });
 
+  const hasSession = async () => {
+    try { const { data } = await window.MZSB.auth.getSession(); return !!(data && data.session); } catch (e) { return false; }
+  };
+
   $$('[data-pdf]').forEach(btn => btn.addEventListener('click', async () => {
+    if (!(await hasSession())) {
+      const gate = document.querySelector('[data-authopen]');
+      if (gate) gate.click();
+      return;
+    }
     const card = btn.closest('.pdfcard');
     const box = card && card.querySelector('[data-pdfbox]');
     if (!box || box.dataset.loaded) return;
