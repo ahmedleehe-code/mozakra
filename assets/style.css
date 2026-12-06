@@ -696,3 +696,10 @@ html[data-theme="night"] .verse.small{color:var(--mute);text-shadow:none}
 
 /* account sheet when it stands in for the reading */
 .sheet-wrap.forced .sheet-x{display:none}
+
+/* المسارات (الصف الثاني بكالوريا) */
+.tracks{display:grid;gap:12px;margin:10px 0 18px}
+.track{padding:14px}
+.track h3{margin:0 0 8px;font-size:1rem;color:var(--ink)}
+.track .list{margin-top:6px}
+.track .row{margin:6px 0}
