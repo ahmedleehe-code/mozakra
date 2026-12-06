@@ -131,6 +131,7 @@
     };
     tabs.forEach(t => t.addEventListener('click', () => show(t.dataset.tab)));
     if (location.hash === '#sums') show('sums');
+    if (location.hash === '#qs') show('qs');
   }
 
   // ================= READER =================

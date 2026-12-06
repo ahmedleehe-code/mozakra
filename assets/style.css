@@ -638,3 +638,13 @@ html[data-theme="night"] .verse{color:#5fd0ab}
 .yr.off{display:flex;align-items:center;gap:8px;opacity:.7;cursor:default}
 .yr.off small{font-size:11.5px;color:var(--mute);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:1px 7px}
 .row.off{opacity:.75}
+
+/* ===== general questions ===== */
+.gqs{display:grid;gap:10px}
+.gq{padding:0}
+.gq summary{display:flex;gap:10px;align-items:flex-start;padding:14px 16px;min-height:56px;cursor:pointer;list-style:none;font-size:15px;line-height:1.75}
+.gq summary::-webkit-details-marker{display:none}
+.gqn{flex:none;width:26px;height:26px;border-radius:9px;background:var(--acc2);color:var(--acc);display:grid;place-items:center;font-size:13px;font-weight:800;margin-top:2px}
+.gqopts{margin:0;padding-inline-start:34px;padding-inline-end:16px;font-size:14.5px;line-height:1.9;color:var(--mute)}
+.gqopts li.right{color:var(--acc);font-weight:700}
+.gqwhy{margin:10px 16px 16px;padding:10px 12px;background:var(--acc2);border-radius:12px;font-size:13.5px;line-height:1.8;color:var(--acc)}
