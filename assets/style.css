@@ -551,6 +551,8 @@ h2::after{background:var(--line)}
   .quote{font-size:14px;color:var(--mute);text-align:center;line-height:1.8;margin:0}
 }
 body.sheet-open{overflow:hidden}
+/* القارئ بيتخفي تمامًا لحد ما الحساب يتأكد — الشيت هو اللي بيفتح بس */
+body.locked .reader-wrap{display:none!important}
 
 /* subject screen */
 .subhead{display:flex;gap:14px;align-items:center;margin:6px 0 18px}

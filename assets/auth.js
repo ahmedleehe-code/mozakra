@@ -18,6 +18,7 @@
     set(k, v) { try { localStorage.setItem('mz:' + k, JSON.stringify(v)); } catch (e) {} }
   };
   const route = document.body.dataset.route || '';
+  const onBookPage = () => (document.body.dataset.route || '').indexOf('/books/') === 0;
   const abs = p => location.origin + B.replace(/\/$/, '') + p;
   const here = () => location.origin + location.pathname + location.search;
 
@@ -53,6 +54,7 @@
     if (saveBtn) saveBtn.style.display = signedIn ? 'none' : '';
     const acctBtn = document.getElementById('acctBtn');
     if (acctBtn) acctBtn.setAttribute('aria-expanded', 'false');
+    if (onBookPage()) document.body.classList.toggle('locked', !signedIn);
     if (signedIn) { sheet.classList.remove('forced'); if (el.close) el.close.hidden = false; }
     if (signedIn) {
       if (el.whoMail) el.whoMail.textContent = state.user.email || '';
@@ -115,8 +117,8 @@
 
   if (sheet) {
     if (el.close) el.close.addEventListener('click', close);
-    sheet.addEventListener('click', e => { if (e.target === sheet) close(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.classList.contains('hidden')) close(); });
+    sheet.addEventListener('click', e => { if (e.target === sheet && !document.body.classList.contains('locked')) close(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.classList.contains('hidden') && !document.body.classList.contains('locked')) close(); });
     if (el.alt) el.alt.addEventListener('click', () => { mode = mode === 'signup' ? 'signin' : 'signup'; say(''); paint(); });
     if (el.forgot) el.forgot.addEventListener('click', () => { mode = 'reset'; say(''); paint(); });
   }
@@ -291,6 +293,7 @@
   // ---------- reading needs an account; browsing stays open ----------
   const forceOpen = () => {
     if (!sheet || state.user) return;
+    document.body.classList.add('locked');
     mode = 'signup'; paint();
     sheet.classList.add('forced');
     sheet.classList.remove('hidden');
@@ -298,15 +301,14 @@
     if (el.close) el.close.hidden = true;
   };
 
-  // any tap into a book, its questions or its summaries opens the account sheet instead
-  if (route.indexOf('/subjects/') === 0) {
-    document.addEventListener('click', e => {
-      const a = e.target.closest('a[href*="/books/"]');
-      if (!a || state.user) return;
-      e.preventDefault();
-      open('signup');
-    }, true);
-  }
+  // أي طريق للقراءة (كارت «كمل قراءة»، نتيجة بحث، تاب الكتاب، رابط مباشر أو من التاريخ)
+  // بيتقفل على الشيت طالما مفيش حساب — على كل الصفحات مش صفحة المادة بس
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href*="/books/"]');
+    if (!a || state.user) return;
+    e.preventDefault();
+    open('signup');
+  }, true);
 
   // a book page is reading: signed-out visitors get the sheet over the content
   const isBookPage = route.indexOf('/books/') === 0;
