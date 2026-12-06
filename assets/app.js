@@ -142,6 +142,22 @@
     if (location.hash === '#qs') show('qs');
   }
 
+// ================= LAZY PDF =================
+  $$('[data-pdf]').forEach(btn => btn.addEventListener('click', () => {
+    const card = btn.closest('.pdfcard');
+    const box = card && card.querySelector('[data-pdfbox]');
+    if (!box || box.dataset.loaded) return;
+    box.dataset.loaded = '1';
+    const f = document.createElement('iframe');
+    f.src = btn.dataset.pdf + '#view=FitH';
+    f.title = 'كتاب الوزارة PDF';
+    f.loading = 'lazy';
+    f.className = 'pdfframe';
+    box.appendChild(f);
+    btn.disabled = true;
+    btn.textContent = 'الكتاب مفتوح تحت';
+  }));
+
   // ================= READER =================
   const bm = route.match(/^\/books\/([^/]+)\//);
   const initReader = () => {
