@@ -71,6 +71,11 @@
     }
     if (el.verify) el.verify.hidden = true;
     if (el.ownerLink) el.ownerLink.hidden = true;
+    // الشريحة ترجع لحالتها الافتراضية أول ما الحساب يخرج
+    const lbl0 = document.getElementById('acctLbl'); if (lbl0) lbl0.textContent = 'حسابي';
+    const dot0 = document.getElementById('acctDot'); if (dot0) dot0.classList.remove('on');
+    if (el.whoMail) el.whoMail.textContent = '';
+    if (el.meta) el.meta.textContent = '';
     const t = {
       signin: ['ادخل على حسابك', 'سجّل دخولك علشان تكمّل من المكان اللي وقفت عنده.'],
       signup: ['اعمل حساب', 'إيميل وكلمة سر بس. تقدمك هيتحفظ ويبقى معاك على أي موبايل.'],
