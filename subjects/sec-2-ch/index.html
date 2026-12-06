@@ -52,7 +52,8 @@
 <symbol id="i-close" viewBox="0 0 24 24"><path d="M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
 <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.5l-5.8 3.1 1.1-6.4L2.6 9.6l6.5-.9z" fill="currentColor"/></symbol>
 </svg><header class="nav"><a class="logo" href="/mozakra/"><i>م</i> مذاكرة</a>
-<form class="search" action="/mozakra/" method="get" role="search"><input name="q" type="search" placeholder="دوّر على مادة" aria-label="بحث في مذاكرة"><button type="submit" aria-label="ابحث">⌕</button></form></header><main class="wrap"><nav class="crumbs"><a href="/mozakra/">مذاكرة</a> ‹ <a href="/mozakra/year/sec-2/">الصف الثاني الثانوي</a> ‹ <span>الكيمياء</span></nav>
+<form class="search" action="/mozakra/" method="get" role="search"><input name="q" type="search" placeholder="دوّر على مادة" aria-label="بحث في مذاكرة"><button type="submit" aria-label="ابحث">⌕</button></form>
+<button type="button" class="acctbtn" data-authopen="signin" id="acctBtn" aria-label="حسابك"><span class="dot" id="acctDot"></span><span id="acctLbl">حسابي</span></button></header><main class="wrap"><nav class="crumbs"><a href="/mozakra/">مذاكرة</a> ‹ <a href="/mozakra/year/sec-2/">الصف الثاني الثانوي</a> ‹ <span>الكيمياء</span></nav>
 <header class="subhead"><span class="thumb "><svg class="cover-art" viewBox="0 0 120 160" role="img" aria-label="غلاف الكيمياء">
 <defs>
 <linearGradient id="g-chl" x1="0" y1="0" x2="1" y2="1">
@@ -81,6 +82,51 @@
 <p>المادة جزء من خطة الصف الثاني الثانوي، لكن المحتوى المكتوب لسه مش جاهز. مفيش نص وهمي ولا محتوى تجريبي: لما يخلص هيظهر هنا بنفس الشكل.</p></div></section>
 <p class="tiny">داخل المجموع في الشعبة العلمية.</p></main><footer class="foot">
 <p><b>مذاكرة</b> · مذاكرة هادية من الموبايل، بلا تسجيل وبلا إعلانات.</p>
-<nav class="fnav"><a href="/mozakra/stage/prep/">المرحلة الإعدادية</a><a href="/mozakra/stage/sec/">المرحلة الثانوية</a><a href="/mozakra/#books">المذاكرات الجاهزة</a></nav>
+<nav class="fnav"><a href="/mozakra/stage/prep/">المرحلة الإعدادية</a><a href="/mozakra/stage/sec/">المرحلة الثانوية</a><a href="/mozakra/#books">المذاكرات الجاهزة</a><a href="/mozakra/privacy/">الخصوصية</a><a href="/mozakra/terms/">الشروط</a></nav>
 <p class="tiny">خطة المواد للعام الدراسي 2025/2026 مبنية على القرارات الوزارية المنشورة. راجع إعلان مدرستك قبل الامتحان. المحتوى المكتوب هنا مذاكرة مركزة كُتبت من الصفر، وليس نقلًا من الكتب المدرسية.</p>
-</footer><script src="/mozakra/assets/app.js" defer></script></body></html>
+</footer><div class="sheet-wrap hidden" id="authSheet" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+<div class="sheet"><button type="button" class="sheet-x" id="authClose" aria-label="إغلاق">×</button>
+<div class="sheet-form">
+<div id="authSigned" class="authsigned">
+<h2 id="authWho">حسابك</h2>
+<p class="authmail" dir="ltr" id="authMail"></p>
+<div class="verifybox" id="authVerify" hidden><b>بريدك لسه مش متأكد</b><p>افتح اللينك اللي بعتناه على بريدك علشان حسابك يشتغل على كل الأجهزة.</p><button type="button" class="btn s" id="authResend">ابعت لينك التأكيد تاني</button></div>
+<a class="btn g" href="/mozakra/owner/" id="authOwner" hidden>لوحة المتابعة</a>
+<button type="button" class="btn s" id="authOut">تسجيل الخروج</button>
+</div>
+<div id="authGuest">
+<h2 id="authTitle">ادخل على حسابك</h2>
+<p id="authSub">سجّل دخولك علشان تكمّل من المكان اللي وقفت عنده.</p>
+<button type="button" class="btn g" id="authGoogle"><svg class="ic " aria-hidden="true"><use href="#i-check"/></svg> المتابعة بجوجل</button>
+<p class="or">أو بالإيميل</p>
+<input type="email" id="authEmail" placeholder="الإيميل" autocomplete="email" inputmode="email" aria-label="الإيميل">
+<input type="password" id="authPass" placeholder="كلمة السر" autocomplete="current-password" aria-label="كلمة السر">
+<button type="button" class="btn p" id="authSubmit">دخول</button>
+<p class="authmsg" id="authMsg" hidden></p>
+<button type="button" class="link" id="authAlt">معندكش حساب؟ اعمل واحد</button>
+<button type="button" class="link small" id="authForgot">نسيت كلمة السر؟</button>
+<p class="warn"><svg class="ic " aria-hidden="true"><use href="#i-pencil"/></svg> الحساب بيحفظ تقدمك بس. القراءة والتصفح مفتوحين من غير حساب.</p>
+</div>
+</div>
+<aside class="sheet-art"><svg class="cover-art" viewBox="0 0 120 160" role="img" aria-label="غلاف مذاكرة">
+<defs>
+<linearGradient id="g-mal" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#119b77"/><stop offset=".55" stop-color="#0f8a6a"/><stop offset="1" stop-color="#095642"/></linearGradient>
+<linearGradient id="s-mal" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#000" stop-opacity=".42"/><stop offset=".6" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity=".16"/></linearGradient>
+<linearGradient id="au-mal" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#f6e3b6"/><stop offset=".5" stop-color="#d0a95f"/><stop offset="1" stop-color="#f7ecc9"/></linearGradient>
+</defs>
+<rect width="120" height="160" rx="7" fill="url(#g-mal)"/>
+<rect x="0" y="0" width="15" height="160" rx="7" fill="url(#s-mal)"/>
+<rect x="15.4" y="0" width="1.2" height="160" fill="#000" opacity=".22"/>
+<g fill="none" stroke="url(#au-mal)" stroke-width="1.5" stroke-linecap="round" opacity=".95">
+<path d="M22 20h8v8M98 20h-8v8M22 132h8v-8M98 132h-8v-8"/>
+</g>
+<circle cx="60" cy="58" r="26" fill="#fff" fill-opacity=".14" stroke="url(#au-mal)" stroke-width="1.6"/>
+<circle cx="60" cy="58" r="21" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width=".8"/>
+<use href="#i-compass" x="43" y="41" width="34" height="34" style="color:#f8ecd2"/>
+<rect x="30" y="100" width="60" height="1.2" rx=".6" fill="url(#au-mal)"/>
+<rect x="42" y="110" width="36" height="1" rx=".5" fill="#fff" fill-opacity=".35"/>
+</svg><p class="quote">«خطوة صغيرة كل يوم أحسن من مذاكرة ليلة الامتحان.»</p></aside>
+</div></div><script>window.MZ_SUPABASE={"url":"https://nkzxlciuyapqgmqoedza.supabase.co","key":"sb_publishable_ah8ypENGNTS-rI0V_3cNbQ_xkILc0ZR"}</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" defer></script><script src="/mozakra/assets/app.js" defer></script><script src="/mozakra/assets/auth.js" defer></script></body></html>

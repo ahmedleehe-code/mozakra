@@ -3,7 +3,7 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const LS = {
     get(k, d) { try { const v = localStorage.getItem('mz:' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
-    set(k, v) { try { localStorage.setItem('mz:' + k, JSON.stringify(v)); } catch (e) {} }
+    set(k, v) { try { localStorage.setItem('mz:' + k, JSON.stringify(v)); window.dispatchEvent(new CustomEvent('mz:save', { detail: k })); } catch (e) {} }
   };
   const norm = s => String(s || '').toLowerCase().replace(/[\u064B-\u0652\u0670\u0640]/g, '')
     .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[ؤئ]/g, 'ء');
@@ -89,14 +89,6 @@
     const more = $('#moreYears'); if (more) more.addEventListener('click', () => $('#allYears').classList.toggle('hidden'));
     const chg = $('#changeYear'); if (chg) chg.addEventListener('click', () => { LS.set('year', null); showWelcome(); });
 
-    // account sheet
-    const acct = $('#acct');
-    const openAcct = () => { acct.classList.remove('hidden'); document.body.classList.add('sheet-open'); const f = $('#acctClose'); if (f) f.focus(); };
-    const closeAcct = () => { acct.classList.add('hidden'); document.body.classList.remove('sheet-open'); };
-    const sb = $('#saveBtn'); if (sb) sb.addEventListener('click', openAcct);
-    const x = $('#acctClose'); if (x) x.addEventListener('click', closeAcct);
-    if (acct) acct.addEventListener('click', e => { if (e.target === acct) closeAcct(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && acct && !acct.classList.contains('hidden')) closeAcct(); });
 
     // smart search over the curriculum
     const form = $('#smartSearch'), q = $('#q'), res = $('#qres');
