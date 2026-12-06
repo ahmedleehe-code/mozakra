@@ -1,0 +1,3 @@
+# الموقع لسه مش منشور للفهرسة. التشغيل بتغيير seoLive في library/meta.json.
+User-agent: *
+Disallow: /

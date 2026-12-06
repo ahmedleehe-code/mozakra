@@ -1,0 +1,36 @@
+{
+  "id": "/mozakra/",
+  "name": "مذاكرة · مواد المناهج المصرية",
+  "short_name": "مذاكرة",
+  "description": "مذاكرة: موقع مجاني لطلاب المدارس في مصر. مذاكرة مركزة لكل مادة، ملخصات ومصطلحات وأسئلة بإجاباتها، بقراءة هادية من الموبايل وبدون تسجيل.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/mozakra/",
+  "scope": "/mozakra/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F9FAFB",
+  "theme_color": "#0f8a6a",
+  "categories": [
+    "education",
+    "books"
+  ],
+  "icons": [
+    {
+      "src": "/mozakra/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/mozakra/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/mozakra/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
