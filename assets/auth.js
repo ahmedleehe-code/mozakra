@@ -313,6 +313,49 @@
   // a book page is reading: signed-out visitors get the sheet over the content
   const isBookPage = route.indexOf('/books/') === 0;
 
+  // ---------- content from the database (RLS: no session, no rows) ----------
+  const subjOf = id => {
+    const D = window.MZ_DATA || { years: [] };
+    for (const y of D.years) for (const sb of y.subjects) if (sb.url && sb.url.indexOf('/subjects/' + id) > -1) return sb;
+    return { name: '', yearName: '', url: U('/subjects/' + id + '/') };
+  };
+  async function fetchBook(id) {
+    const { data, error } = await sb.from('books').select('data').eq('id', id).maybeSingle();
+    if (error || !data) return null;
+    return data.data;
+  }
+  async function renderBook() {
+    const host = document.getElementById('readerHost');
+    if (!host || !state.user || host.dataset.done) return;
+    const d = await fetchBook(host.dataset.book);
+    if (!d) {
+      host.innerHTML = '<div class="card"><p>مش قادرين نحمّل المذاكرة دلوقتي. جرّب تحديث الصفحة بعد لحظات.</p></div>';
+      return;
+    }
+    host.innerHTML = window.MZRender.reader(d, subjOf(host.dataset.book));
+    host.dataset.done = '1';
+    document.body.classList.remove('locked');
+    if (window.MZReader) window.MZReader.init();
+  }
+  async function renderSubjectPanels() {
+    const id = (route.match(/^\/subjects\/([^/]+)/) || [])[1];
+    if (!id || !state.user) return;
+    const d = await fetchBook(id);
+    if (!d || !window.MZRender) return;
+    const subj = subjOf(id);
+    const p = window.MZRender.panels(d, subj, id);
+    const set = (name, html) => { const el = document.getElementById('tab-' + name); if (el) el.innerHTML = html; };
+    set('books', p.books); set('qs', p.qs); set('sums', p.sums);
+  }
+  async function loadSearch() {
+    if (!window.MZSearch || !state.user) return;
+    const { data } = await sb.from('books').select('id,toc');
+    const rows = [];
+    (data || []).forEach(b => (b.toc || []).forEach(c => rows.push({ u: U('/books/' + b.id + '/#ch-' + c.n), t: c.t, b: '', y: '', x: '' })));
+    window.MZSearch.setRemote(rows);
+  }
+  const loadContent = () => { renderBook(); renderSubjectPanels(); loadSearch(); };
+
   // ---------- owner page ----------
   const ownerBox = $('#ownerApp');
   if (ownerBox) {
@@ -346,7 +389,7 @@ ${rows.map(r => `<tr><td dir="ltr">${r.email || '—'}</td><td>${r.provider === 
     state.user = data.session ? data.session.user : null;
     await checkOwner();
     paint();
-    if (state.user) pull(true);
+    if (state.user) { pull(true); loadContent(); }
     else if (isBookPage) forceOpen();
     sb.auth.onAuthStateChange(async (evt, session) => {
       state.user = session ? session.user : null;
@@ -355,10 +398,15 @@ ${rows.map(r => `<tr><td dir="ltr">${r.email || '—'}</td><td>${r.provider === 
       if (evt === 'SIGNED_IN' && state.user) {
         sb.rpc('touch_last_active').catch(() => {});
         pull(true);
+        loadContent();
         if (ownerBox) location.reload();
       }
       if (evt === 'PASSWORD_RECOVERY') { open('newpass'); say('اكتب كلمة السر الجديدة في الخانة اللي تحت.', 'ok'); }
-      if (evt === 'SIGNED_OUT' && isBookPage) forceOpen();
+      if (evt === 'SIGNED_OUT') {
+        const host = document.getElementById('readerHost');
+        if (host && host.dataset.done) { location.reload(); return; }
+        if (isBookPage) forceOpen();
+      }
     });
   })();
 })();

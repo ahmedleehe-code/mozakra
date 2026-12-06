@@ -92,8 +92,16 @@
 
     // smart search over the curriculum
     const form = $('#smartSearch'), q = $('#q'), res = $('#qres');
-    let idx = null;
-    const loadIdx = () => { if (!idx) idx = fetch(B + 'assets/search.json?v=' + (window.MZ_VER || '')).then(r => r.json()).then(j => (idx = j)).catch(() => (idx = [])); return idx; };
+    // فهرس البحث: أسماء المواد والكتب علني، وفصول الكتب بتيجي من قاعدة البيانات للحساب المسجل بس
+    let remote = [];
+    const local = () => {
+      const out = [];
+      DATA.years.forEach(y => y.subjects.forEach(s => out.push({ u: s.url, t: s.name, b: s.name, y: y.name, x: '' })));
+      Object.keys(DATA.books || {}).forEach(k => { const bk = DATA.books[k]; if (bk && bk.url) out.push({ u: bk.url, t: bk.title, b: bk.title, y: '', x: '' }); });
+      return out;
+    };
+    const loadIdx = () => Promise.resolve(local().concat(remote));
+    window.MZSearch = { setRemote: rows => { remote = Array.isArray(rows) ? rows : []; } };
     const run = async () => {
       const nq = norm(q.value).trim();
       if (nq.length < 2) { res.classList.add('hidden'); res.innerHTML = ''; return; }
@@ -136,10 +144,14 @@
 
   // ================= READER =================
   const bm = route.match(/^\/books\/([^/]+)\//);
-  if (bm) {
+  const initReader = () => {
+    const bm = (document.body.dataset.route || '').match(/^\/books\/([^/]+)\//);
+    if (!bm) return;
+    if (document.body.dataset.readerReady) return;
     const bookId = bm[1];
     const chs = $$('.ch');
     if (chs.length) {
+      document.body.dataset.readerReady = '1';
       markDay();
       const marks = LS.get('bm', {}), notes = LS.get('notes', {}), done = LS.get('done', {}), quiz = LS.get('quiz', {});
       let cur = chs[0];
@@ -235,7 +247,9 @@
       if (hash) { const el = document.getElementById('ch-' + hash[1]); if (el) setCur(el); }
       saveLast();
     }
-  }
+  };
+  window.MZReader = { init: initReader };
+  if (bm) initReader();
 
   // ---- التحديث: أي نسخة جديدة على السيرفر توصل للجهاز حتى لو فيه نسخة قديمة ----
   if ('serviceWorker' in navigator) {

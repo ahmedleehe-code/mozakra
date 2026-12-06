@@ -553,6 +553,10 @@ h2::after{background:var(--line)}
 body.sheet-open{overflow:hidden}
 /* القارئ بيتخفي تمامًا لحد ما الحساب يتأكد — الشيت هو اللي بيفتح بس */
 body.locked .reader-wrap{display:none!important}
+.gatecard{text-align:center;padding:28px 20px}
+.gatecard h2{font-size:19px;margin:6px 0 8px}
+.gatecard p{font-size:14px;color:var(--mute);line-height:1.75;margin:0 0 16px!important}
+.gatecard .btn{max-width:320px;margin:0 auto}
 
 /* subject screen */
 .subhead{display:flex;gap:14px;align-items:center;margin:6px 0 18px}
