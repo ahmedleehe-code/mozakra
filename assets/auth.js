@@ -19,6 +19,7 @@
   };
   const route = document.body.dataset.route || '';
   const onBookPage = () => (document.body.dataset.route || '').indexOf('/books/') === 0;
+  const U = p => B + String(p || '/').replace(/^\/+/, '');
   const abs = p => location.origin + B.replace(/\/$/, '') + p;
   const here = () => location.origin + location.pathname + location.search;
 
@@ -354,7 +355,7 @@
     (data || []).forEach(b => (b.toc || []).forEach(c => rows.push({ u: U('/books/' + b.id + '/#ch-' + c.n), t: c.t, b: '', y: '', x: '' })));
     window.MZSearch.setRemote(rows);
   }
-  const loadContent = () => { renderBook(); renderSubjectPanels(); loadSearch(); };
+  const loadContent = () => { renderBook().catch(() => {}); renderSubjectPanels().catch(() => {}); loadSearch().catch(() => {}); };
 
   // ---------- owner page ----------
   const ownerBox = $('#ownerApp');
