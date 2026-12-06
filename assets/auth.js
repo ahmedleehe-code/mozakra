@@ -45,6 +45,7 @@
     if (!sheet) return;
     const signedIn = !!state.user;
     sheet.classList.toggle('signed', signedIn);
+    if (signedIn) { sheet.classList.remove('forced'); if (el.close) el.close.hidden = false; }
     if (signedIn) {
       if (el.whoMail) el.whoMail.textContent = state.user.email || '';
       const unverified = !state.user.email_confirmed_at && state.user.app_metadata?.provider === 'email';
@@ -263,37 +264,28 @@
   // nav button
   $$('[data-authopen]').forEach(b => b.addEventListener('click', () => open(b.dataset.authopen || 'signin')));
 
-  // ---------- study gate on book pages ----------
-  if (gate && route.indexOf('/books/') === 0) {
-    let shown = sessionStorage.getItem('mz:gate') === '1';
-    const showGate = () => {
-      if (shown || state.user) return;
-      shown = true;
-      gate.classList.remove('hidden');
-      document.body.classList.add('sheet-open');
-    };
-    const hideGate = () => {
-      gate.classList.add('hidden');
-      document.body.classList.remove('sheet-open');
-      sessionStorage.setItem('mz:gate', '1');
-    };
-    $$('[data-gate]').forEach(b => b.addEventListener('click', () => {
-      const what = b.dataset.gate;
-      if (state.user) return;
-      if (what === 'later') return hideGate();
-      hideGate(); open('signup');
-    }));
-    let t = 0;
-    window.addEventListener('scroll', () => {
-      if (shown) return;
-      clearTimeout(t);
-      t = setTimeout(() => { if (window.scrollY > 420) showGate(); }, 220);
-    }, { passive: true });
+  // ---------- reading needs an account; browsing stays open ----------
+  const forceOpen = () => {
+    if (!sheet || state.user) return;
+    mode = 'signup'; paint();
+    sheet.classList.add('forced');
+    sheet.classList.remove('hidden');
+    document.body.classList.add('sheet-open');
+    if (el.close) el.close.hidden = true;
+  };
+
+  // any tap into a book, its questions or its summaries opens the account sheet instead
+  if (route.indexOf('/subjects/') === 0) {
     document.addEventListener('click', e => {
-      if (shown || state.user) return;
-      if (e.target.closest('.opt,[data-act="done"],[data-act="note"],[data-act="bm"]')) showGate();
+      const a = e.target.closest('a[href*="/books/"]');
+      if (!a || state.user) return;
+      e.preventDefault();
+      open('signup');
     }, true);
   }
+
+  // a book page is reading: signed-out visitors get the sheet over the content
+  const isBookPage = route.indexOf('/books/') === 0;
 
   // ---------- owner page ----------
   const ownerBox = $('#ownerApp');
@@ -329,6 +321,7 @@ ${rows.map(r => `<tr><td dir="ltr">${r.email || '—'}</td><td>${r.provider === 
     await checkOwner();
     paint();
     if (state.user) pull(true);
+    else if (isBookPage) forceOpen();
     sb.auth.onAuthStateChange(async (evt, session) => {
       state.user = session ? session.user : null;
       await checkOwner();
@@ -339,6 +332,7 @@ ${rows.map(r => `<tr><td dir="ltr">${r.email || '—'}</td><td>${r.provider === 
         if (ownerBox) location.reload();
       }
       if (evt === 'PASSWORD_RECOVERY') { open('newpass'); say('اكتب كلمة السر الجديدة في الخانة اللي تحت.', 'ok'); }
+      if (evt === 'SIGNED_OUT' && isBookPage) forceOpen();
     });
   })();
 })();
