@@ -93,7 +93,7 @@
     // smart search over the curriculum
     const form = $('#smartSearch'), q = $('#q'), res = $('#qres');
     let idx = null;
-    const loadIdx = () => { if (!idx) idx = fetch(B + 'assets/search.json').then(r => r.json()).then(j => (idx = j)).catch(() => (idx = [])); return idx; };
+    const loadIdx = () => { if (!idx) idx = fetch(B + 'assets/search.json?v=' + (window.MZ_VER || '')).then(r => r.json()).then(j => (idx = j)).catch(() => (idx = [])); return idx; };
     const run = async () => {
       const nq = norm(q.value).trim();
       if (nq.length < 2) { res.classList.add('hidden'); res.innerHTML = ''; return; }
@@ -240,7 +240,7 @@
   // ---- التحديث: أي نسخة جديدة على السيرفر توصل للجهاز حتى لو فيه نسخة قديمة ----
   if ('serviceWorker' in navigator) {
     const VER = window.MZ_VER || '';
-    navigator.serviceWorker.register(B + 'sw.js', { updateViaCache: 'none' })
+    navigator.serviceWorker.register(B + 'sw.js?v=' + VER, { updateViaCache: 'none' })
       .then(reg => { try { reg.update(); } catch (e) {} }).catch(() => {});
     let bounced = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
