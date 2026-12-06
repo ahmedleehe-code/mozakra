@@ -28,7 +28,7 @@
     title: $('#authTitle'), sub: $('#authSub'), google: $('#authGoogle'),
     email: $('#authEmail'), pass: $('#authPass'), submit: $('#authSubmit'),
     alt: $('#authAlt'), forgot: $('#authForgot'), msg: $('#authMsg'),
-    who: $('#authWho'), whoMail: $('#authMail'), out: $('#authOut'), ownerLink: $('#authOwner'),
+    who: $('#authWho'), whoMail: $('#authMail'), meta: $('#authMeta'), out: $('#authOut'), ownerLink: $('#authOwner'),
     verify: $('#authVerify'), resend: $('#authResend'), close: $('#authClose')
   };
   let mode = 'signin';
@@ -44,10 +44,24 @@
   function paint() {
     if (!sheet) return;
     const signedIn = !!state.user;
+    // الكلاس بيتحط على البطاقة الداخلية (.sheet) لأن الـ CSS بيقرأ منها
+    const card = sheet.querySelector('.sheet') || sheet;
+    card.classList.toggle('signed', signedIn);
     sheet.classList.toggle('signed', signedIn);
+    // زر «احفظ تقدمك» مالوش لازمة بعد الدخول
+    const saveBtn = document.getElementById('saveBtn');
+    if (saveBtn) saveBtn.style.display = signedIn ? 'none' : '';
+    const acctBtn = document.getElementById('acctBtn');
+    if (acctBtn) acctBtn.setAttribute('aria-expanded', 'false');
     if (signedIn) { sheet.classList.remove('forced'); if (el.close) el.close.hidden = false; }
     if (signedIn) {
       if (el.whoMail) el.whoMail.textContent = state.user.email || '';
+      if (el.meta) {
+        const prov = (state.user.app_metadata && state.user.app_metadata.provider) === 'google' ? 'جوجل' : 'إيميل';
+        let joined = '';
+        try { joined = new Date(state.user.created_at).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) {}
+        el.meta.textContent = joined ? `${prov} · انضم ${joined}` : prov;
+      }
       const unverified = !state.user.email_confirmed_at && state.user.app_metadata?.provider === 'email';
       if (el.verify) el.verify.hidden = !unverified;
       if (el.ownerLink) el.ownerLink.hidden = !state.owner;
@@ -83,6 +97,7 @@
     paint();
     sheet.classList.remove('hidden');
     document.body.classList.add('sheet-open');
+    const ab = document.getElementById('acctBtn'); if (ab) ab.setAttribute('aria-expanded', 'true');
     const f = mode === 'signup' ? el.email : el.email;
     if (f && !state.user) setTimeout(() => f.focus(), 120);
   }
@@ -90,6 +105,7 @@
     if (!sheet) return;
     sheet.classList.add('hidden');
     document.body.classList.remove('sheet-open');
+    const b = document.getElementById('acctBtn'); if (b) b.setAttribute('aria-expanded', 'false');
   }
 
   if (sheet) {
@@ -262,7 +278,10 @@
   });
 
   // nav button
-  $$('[data-authopen]').forEach(b => b.addEventListener('click', () => open(b.dataset.authopen || 'signin')));
+  $$('[data-authopen]').forEach(b => b.addEventListener('click', e => {
+    if (state.user && b.dataset.authopen !== 'account') { e.preventDefault(); open('signin'); return; }
+    open(b.dataset.authopen || 'signin');
+  }));
 
   // ---------- reading needs an account; browsing stays open ----------
   const forceOpen = () => {

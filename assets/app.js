@@ -237,5 +237,30 @@
     }
   }
 
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register(B + 'sw.js').catch(() => {});
+  // ---- التحديث: أي نسخة جديدة على السيرفر توصل للجهاز حتى لو فيه نسخة قديمة ----
+  if ('serviceWorker' in navigator) {
+    const VER = window.MZ_VER || '';
+    navigator.serviceWorker.register(B + 'sw.js', { updateViaCache: 'none' })
+      .then(reg => { try { reg.update(); } catch (e) {} }).catch(() => {});
+    let bounced = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (bounced) return; bounced = true;
+      if (!VER || sessionStorage.getItem('mz:swreload') === VER) return;
+      sessionStorage.setItem('mz:swreload', VER);
+      location.reload();
+    });
+    // قارن نسخة الصفحة بالنسخة المنشورة؛ لو مختلفة امسح الكاش والـ SW وارجع حمّل
+    fetch(B + 'version.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(r => (r && r.ok ? r.json() : null))
+      .then(v => {
+        if (!v || !v.ver || !VER || v.ver === VER) return;
+        if (sessionStorage.getItem('mz:verreload') === v.ver) return;
+        sessionStorage.setItem('mz:verreload', v.ver);
+        (async () => {
+          try { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } catch (e) {}
+          try { const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.unregister())); } catch (e) {}
+          location.reload();
+        })();
+      }).catch(() => {});
+  }
 })();
